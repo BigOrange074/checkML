@@ -1,0 +1,80 @@
+# ========================================
+# Core Dependencies for DDPM Training
+# Denoising Diffusion Probabilistic Models
+# Python 3.5-3.7 Compatible
+# ========================================
+
+# ------------------------------------------
+# Deep Learning Framework (Required)
+# Updated for CUDA 12.3 and cuDNN 8.9.7
+# Python 3.12 requires TensorFlow 2.16+
+# Note: tensorflow-estimator is now built into tensorflow 2.16+
+# ------------------------------------------
+tensorflow==2.16.2
+tensorflow-probability==0.24.0
+tensorflow-datasets==4.9.0
+tensorboard==2.16.2
+# tensorflow-gan==2.1.0  # 可选，inception score评估需要
+
+# ------------------------------------------
+# Numerical Computing (Required)
+# ------------------------------------------
+numpy>=1.16.0,<2.0
+scipy>=1.4.1
+
+# ------------------------------------------
+# Image Processing (Required)
+# ------------------------------------------
+Pillow>=7.0.0
+
+# ------------------------------------------
+# Command Line & Progress (Required)
+# ------------------------------------------
+fire>=0.2.1
+tqdm>=4.42.1
+
+# ------------------------------------------
+# Visualization Tools (For viewing samples)
+# ------------------------------------------
+matplotlib>=3.0.3
+
+# ------------------------------------------
+# TensorFlow Dependencies (Updated for TF 2.15)
+# ------------------------------------------
+grpcio>=1.48.0
+protobuf>=3.19.0,<5.0
+wrapt>=1.14.0
+google-pasta>=0.2.0
+opt-einsum>=3.3.0
+keras>=2.15.0
+h5py>=3.8.0
+Werkzeug>=2.3.0
+Markdown>=3.4.0
+flatbuffers>=23.5.0
+
+# ------------------------------------------
+# Utilities
+# ------------------------------------------
+six>=1.14.0
+absl-py>=0.7.0
+termcolor>=1.1.0
+requests>=2.19.0
+attrs>=18.1.0
+future>=0.18.2
+promise>=2.3
+dill>=0.3.1
+
+# ------------------------------------------
+# For Google Cloud TPU (Optional)
+# ------------------------------------------
+# cloud-tpu-client==0.5
+# google-api-python-client>=1.7.11
+# google-auth>=1.11.2
+
+# ------------------------------------------
+# Development Tools (Optional)
+# ------------------------------------------
+# ipython>=7.9.0
+# jupyter>=1.0.0
+# pandas>=0.25.3
+
