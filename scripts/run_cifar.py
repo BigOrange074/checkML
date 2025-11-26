@@ -114,9 +114,14 @@ def _load_model(kwargs, ds):
 
 
 def simple_eval(model_dir, mode, load_ckpt, tpu_name=None, bucket_name_prefix=None, total_bs=256, 
-                tfds_data_dir='tensorflow_datasets', num_samples=50):
-  # region = utils.get_gcp_region()  # 注释掉 GCP 调用，用于本地运行
-  tfds_data_dir = 'C:\\local_data\\tensorflow_datasets'
+                tfds_data_dir=None, num_samples=50):
+  # 自动检测操作系统并设置路径
+  if tfds_data_dir is None:
+    if os.name == 'nt':  # Windows
+      tfds_data_dir = 'C:\\local_data\\tensorflow_datasets'
+    else:  # Linux/Mac
+      tfds_data_dir = os.path.expanduser('~/tensorflow_datasets')
+  
   kwargs = tpu_utils.load_train_kwargs(model_dir)
   print('loaded kwargs:', kwargs)
   
@@ -133,10 +138,15 @@ def simple_eval(model_dir, mode, load_ckpt, tpu_name=None, bucket_name_prefix=No
 
 def evaluation(  # evaluation loop for use during training
     model_dir, tpu_name=None, bucket_name_prefix=None, once=False, dump_samples_only=False, total_bs=256,
-    tfds_data_dir='tensorflow_datasets', load_ckpt=None
+    tfds_data_dir=None, load_ckpt=None
 ):
-  # region = utils.get_gcp_region()  # 注释掉 GCP 调用，用于本地运行
-  tfds_data_dir = 'C:\\local_data\\tensorflow_datasets'
+  # 自动检测操作系统并设置路径
+  if tfds_data_dir is None:
+    if os.name == 'nt':  # Windows
+      tfds_data_dir = 'C:\\local_data\\tensorflow_datasets'
+    else:  # Linux/Mac
+      tfds_data_dir = os.path.expanduser('~/tensorflow_datasets')
+  
   kwargs = tpu_utils.load_train_kwargs(model_dir)
   print('loaded kwargs:', kwargs)
   ds = datasets.get_dataset(kwargs['dataset'], tfds_data_dir=tfds_data_dir)
@@ -156,15 +166,27 @@ def train(
     num_diffusion_timesteps=1000, beta_start=0.0001, beta_end=0.02, beta_schedule='linear',
     model_mean_type='eps', model_var_type='fixedlarge', loss_type='mse',
     dropout=0.1, randflip=1,
-    tfds_data_dir='tensorflow_datasets', log_dir='logs', keep_checkpoint_max=2
+    tfds_data_dir=None, log_dir=None, keep_checkpoint_max=2
 ):
   try:
-    # region = utils.get_gcp_region()  # 注释掉 GCP 调用，用于本地运行
-    tfds_data_dir = 'C:\\local_data\\tensorflow_datasets'  # 使用 TFDS 格式的数据目录
-    log_dir = 'C:\\local_data\\logs'  # 使用更短的路径
+    # 自动检测操作系统并设置路径
+    if tfds_data_dir is None:
+      if os.name == 'nt':  # Windows
+        tfds_data_dir = 'C:\\local_data\\tensorflow_datasets'
+      else:  # Linux/Mac
+        tfds_data_dir = os.path.expanduser('~/tensorflow_datasets')
     
-    # 配置 TensorFlow 以限制 GPU 显存使用
-    import os
+    if log_dir is None:
+      if os.name == 'nt':  # Windows
+        log_dir = 'C:\\local_data\\logs'
+      else:  # Linux/Mac
+        log_dir = '/root/tf-logs'
+    
+    # 创建必要的目录
+    os.makedirs(tfds_data_dir, exist_ok=True)
+    os.makedirs(log_dir, exist_ok=True)
+    
+    # 配置 TensorFlow
     os.environ['TF_FORCE_GPU_ALLOW_GROWTH'] = 'true'
     os.environ['TF_GPU_THREAD_MODE'] = 'gpu_private'
     
@@ -179,10 +201,21 @@ def train(
       'randflip': randflip, 'tfds_data_dir': tfds_data_dir, 'log_dir': log_dir,
       'keep_checkpoint_max': keep_checkpoint_max
     }
-    print('Loading dataset...')
+    
+    print('========================================')
+    print('训练配置:')
+    print('实验名称:', exp_name)
+    print('批次大小:', total_bs)
+    print('学习率:', lr)
+    print('数据集目录:', tfds_data_dir)
+    print('日志目录:', log_dir)
+    print('操作系统:', 'Windows' if os.name == 'nt' else 'Linux/Unix')
+    print('========================================')
+    
+    print('加载数据集...')
     ds = datasets.get_dataset(dataset, tfds_data_dir=tfds_data_dir)
-    print('Dataset loaded. num_classes={}'.format(ds.num_classes))
-    print('Starting training...')
+    print('数据集已加载. num_classes={}'.format(ds.num_classes))
+    print('开始训练...')
     # 使用更短的实验名称避免路径过长
     short_exp_name = '{exp_name}_bs{total_bs}'.format(**kwargs)
     tpu_utils.run_training(
@@ -204,9 +237,9 @@ def train(
       train_input_fn=ds.train_input_fn,
       tpu=tpu_name, log_dir=log_dir, dump_kwargs=kwargs, iterations_per_loop=2000, keep_checkpoint_max=keep_checkpoint_max
     )
-    print('Training completed successfully!')
+    print('训练成功完成!')
   except Exception as e:
-    print('Error during training: {}'.format(e))
+    print('训练过程中出错: {}'.format(e))
     import traceback
     traceback.print_exc()
     raise
